@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Services\ProductService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Redis;
 
 class ProductController extends Controller
 {
@@ -20,9 +21,9 @@ class ProductController extends Controller
         ]);
     }
 
-    public function getProductCatalog(Request $req)
+    public function getProductCatalog(Request $req, $clear = false)
     {
-        $products = $this->productService->getProductFromCacheStore();
+        $products = $this->productService->getProductFromCacheStore($clear);
 
         return response()->json([
             'status' => true,
@@ -39,7 +40,24 @@ class ProductController extends Controller
         ]);
     }
 
-    public function viewCartItems() {
-        
+    public function viewCartItems($clear = false)
+    {
+        $userId = auth()->id();
+
+        if ($clear) {
+            $keys = Redis::keys("cart:{$userId}:product:*");
+            if (!empty($keys)) {
+                Redis::del(...$keys);
+            }
+            return response()->json(['status' => true, 'cart_items' => []]);
+        }
+
+        $keys  = Redis::keys("cart:{$userId}:product:*");
+        $items = [];
+        foreach ($keys as $key) {
+            $items[] = Redis::hgetall($key);
+        }
+
+        return response()->json(['status' => true, 'cart_items' => $items]);
     }
 }

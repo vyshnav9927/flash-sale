@@ -30,6 +30,7 @@ class Product extends Model
         'compare_price' => 'decimal:2',
         'stock'         => 'integer',
         'is_active'     => 'boolean',
+        'expiry_at' => 'datetime',
     ];
 
     // Auto-generate slug from name before saving

@@ -14,11 +14,13 @@ return new class extends Migration
             $table->string('slug')->unique();
             $table->text('description')->nullable();
             $table->decimal('price', 10, 2);
+            $table->decimal('original_price');
             $table->decimal('compare_price', 10, 2)->nullable();
             $table->unsignedInteger('stock')->default(0);
             $table->string('sku')->unique()->nullable();
             $table->string('image')->nullable();
             $table->boolean('is_active')->default(true);
+            $table->dateTime('expiry_at')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
